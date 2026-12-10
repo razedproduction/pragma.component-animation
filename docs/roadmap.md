@@ -1,4 +1,4 @@
-# pragma.component-animation roadmap
+# Choreia (pragma.component-animation) roadmap
 
 The principle, as in the other components: **a vertical slice before breadth**. From M1 on, a
 headless example (`anim_sim`) evaluates many characters on synthetic parameters with a per-frame
@@ -27,7 +27,9 @@ Legend: ✅ done · 🚧 in progress · 📋 planned
 ## M0 — Foundation and design
 
 - [x] README, DECISIONS #1–#13, architecture, roadmap
-- [ ] Workspace and CI with the siblings' rules; the crates of architecture §13 as empty layers
+- [x] Workspace and CI with the siblings' rules; the crates of architecture §13 as empty layers
+      (DECISIONS #16)
+- [x] Public name Choreia, approach Choreographic Networks (DECISIONS #14, #15)
 - [ ] Neutral skeleton and clip data agreed with pragma.component-assets (its `GltfScene` gains
       skins and animations)
 

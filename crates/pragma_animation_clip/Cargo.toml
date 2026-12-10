@@ -1,0 +1,17 @@
+[package]
+name = "pragma_animation_clip"
+description = "Runtime clips of the pragma animation system: compression, sampling, root motion, events"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+pragma_animation_core = { workspace = true }
+
+[lints]
+workspace = true

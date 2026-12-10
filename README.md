@@ -1,14 +1,21 @@
-# pragma.component-animation
+# Choreia
 
-**pragma.component-animation** is the pure-Rust animation system of the pragma ecosystem: animation
+**Choreia** (Greek χορεία, "the dance in unison": many movements kept in step) is the pure-Rust
+animation system of the pragma ecosystem: animation
 **networks** of state machines, blend trees, IK and procedural nodes, evaluated in parallel on the
 pragma.core pool; clips, skeletons and retargeting between bodies of any proportions; motion
 matching with inertialized transitions; and an extension API through which physical behaviour —
 the Soma plugin — runs as nodes of the same network.
 
+The approach is named **Choreographic Networks**: the movement of a body is composed, not played
+back — clips, blends, state machines, IK, procedural rules, motion matching and physical behaviour
+are nodes of one network, kept in step by shared phases (DECISIONS #14, #15). The repository is
+`pragma.component-animation`, the crate is `pragma_animation`.
+
 ## Status
 
-**0.0.1: design (M0).** There is no code yet. See the [architecture](docs/architecture.md), the
+**0.0.1: foundation (M0).** The workspace, CI and the empty layers of the crates are in place;
+the code arrives from M1. See the [architecture](docs/architecture.md), the
 [roadmap](docs/roadmap.md) and the [decision log](DECISIONS.md).
 
 ## Place in the pragma ecosystem

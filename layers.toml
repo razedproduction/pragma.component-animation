@@ -1,0 +1,28 @@
+# Workspace layers. A crate may depend only on crates of a strictly lower layer.
+# Exceptions go into [allow], each with an entry in DECISIONS.md.
+# Checked by: python tools/audit_workspace.py .
+#
+# pragma_core (crates.io) and pragma_math sit below every layer here. The component never depends
+# on Soma, Physis, the ECS or the renderer (DECISIONS.md #1, #2, #7).
+
+# Crates where unsafe is allowed. Empty (DECISIONS.md #13).
+unsafe_allowed = []
+
+[crates]
+pragma_animation_core      = 0   # skeletons, rigs, poses, masks, errors, the pose pool
+pragma_animation_clip      = 1   # the runtime clip format, compression, sampling, root motion, events
+pragma_animation_ik        = 1   # IK solvers and procedural helpers
+pragma_animation_network   = 2   # networks, compilation, instances, evaluation, sync, extension API
+pragma_animation_retarget  = 2   # rig mapping, retargeting, rig check
+pragma_animation_matching  = 3   # feature databases, matching, inertialization
+pragma_animation           = 4   # the facade (Choreia)
+
+[allow]
+
+# The `unsafe` budget: the exact number of occurrences of the keyword in a file's code and the
+# decisions that allowed them. Growth only with a new entry in DECISIONS.md.
+[unsafe_budget]
+
+# Deliberately accepted exceptions to the "no C/C++" rule.
+[purity.accepted]
+generator = "via pragma_core -> pragma_sync -> loom, only under cfg(loom) (pragma.core DECISIONS #7, #12); never reaches users' binaries"

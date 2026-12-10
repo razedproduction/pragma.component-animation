@@ -1,4 +1,4 @@
-# pragma.component-animation architecture
+# Choreia (pragma.component-animation) architecture
 
 Status: **design** (M0). Decisions: [DECISIONS.md](../DECISIONS.md). "#N" is a decision of this
 component; "Soma #N" is a decision of the Soma plugin (pragma.plugins-characters).
