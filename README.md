@@ -1,3 +1,7 @@
+<p align=center>
+<img width="160" alt="ChoreiaAsset-24@4 167x" src="https://github.com/user-attachments/assets/9b715668-ea78-4b2a-a9cf-69a3b2bd00d6" />
+</p>
+
 # Choreia
 
 **Choreia** (Greek χορεία, "the dance in unison": many movements kept in step) is the pure-Rust
