@@ -1,18 +1,17 @@
-//! Skeletons, rigs, poses, masks and errors of the pragma animation system (Choreia).
-//!
-//! **Status: M0, repository foundation.** This crate holds the error type of the component. The
-//! data model of architecture §2 lands in M1 (`docs/roadmap.md` in the repository):
-//!
-//! - **`Skeleton`**: joints with parents in topological order and a rest pose; immutable, shared.
-//! - **`Pose`**: local transforms per joint in SoA layout, a root motion delta and curve values,
-//!   from a per-thread pose pool, so a warm frame allocates nothing (DECISIONS.md #5).
-//! - **`Rig`** (M4): a skeleton mapped to semantic roles, limits and mirror pairs (#8).
-//! - **`Mask`**: weights per joint or per role for partial blends and layers.
-//!
-//! It re-exports [`pragma_core`], so every crate of the component uses the same version.
+//! The shared skeleton, pose buffers and local-space blends of Choreia.
+//! A skeleton owns the binding. Clones share it, so a pose can check its layout in constant time.
 #![forbid(unsafe_code)]
 
+mod blend;
 mod error;
+mod pose;
+mod skeleton;
 
+pub use blend::*;
 pub use error::AnimationError;
+pub use pose::*;
 pub use pragma_core;
+pub use pragma_math as math;
+pub use skeleton::*;
+
+type Result<T> = std::result::Result<T, AnimationError>;

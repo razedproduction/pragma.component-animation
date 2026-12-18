@@ -11,6 +11,10 @@ keywords.workspace = true
 categories.workspace = true
 
 [dependencies]
+pragma_animation_ik.workspace = true
+pragma_animation_clip.workspace = true
+serde.workspace = true
+serde_json.workspace = true
 pragma_animation_core = { workspace = true }
 
 [lints]

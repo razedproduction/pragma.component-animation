@@ -1,9 +1,9 @@
 //! **Choreia**: the pure-Rust animation system of the pragma ecosystem, built on the approach
 //! named **Choreographic Networks** (DECISIONS.md #14, #15).
 //!
-//! **Status: M0, repository foundation.** This crate is the facade over the component's crates
-//! (architecture §13). Today it re-exports the error type; each crate fills in with its milestone
-//! (`docs/roadmap.md` in the repository):
+//! **M3** adds [ik] solvers to the blend trees and state machines of M2.
+//! Start with [network::NetworkDef]. For terrain, supply an [ik::GroundProbe]
+//! to [network::NetworkInstance::pose_on] or [network::Lane::frame_on].
 //!
 //! | Milestone | Crate | Contents |
 //! |---|---|---|
@@ -13,6 +13,28 @@
 //! | M4 | [`retarget`] | rigs, retargeting, compression, levels of detail |
 //! | M5 | [`network`] | the extension node API and the Soma bridge |
 //! | M6 | [`matching`] | motion matching and inertialization |
+//!
+//! ```
+//! use pragma_animation::{AnimationError, clip::*, core::{*, math::*}};
+//!
+//! let node = Node { local: Local::Trs(Transform::IDENTITY), children: &[] };
+//! let skeleton = Skeleton::import(&[node], &[0], &[Affine3::IDENTITY])?;
+//! let walk = Clip::import(&skeleton, Source {
+//!     tracks: vec![Track {
+//!         node: 0,
+//!         times: vec![0., 1.],
+//!         interpolation: Interpolation::Linear,
+//!         values: Values::Translation(vec![[0.; 3], [1., 0., 0.]]),
+//!     }],
+//!     extraction: Extraction::TranslationYaw(0),
+//!     ..Source::default()
+//! })?;
+//! let mut pose = Pose::new(&skeleton, 0)?;
+//! walk.sample(0., 0.25, &mut pose, &mut Events::new(4)?)?;
+//! assert_eq!(pose.motion().translation.x, 0.25);
+//! assert_eq!(pose.get(0)?.translation, Vec3::ZERO);
+//! # Ok::<(), AnimationError>(())
+//! ```
 //!
 //! ```
 //! use pragma_animation::AnimationError;

@@ -18,9 +18,21 @@ are nodes of one network, kept in step by shared phases (DECISIONS #14, #15). Th
 
 ## Status
 
-**0.0.1: foundation (M0).** The workspace, CI and the empty layers of the crates are in place;
-the code arrives from M1. See the [architecture](docs/architecture.md), the
-[roadmap](docs/roadmap.md) and the [decision log](DECISIONS.md).
+**0.3.0 (M3).** A [network](crates/pragma_animation/examples/procedural.json)
+can plant a foot on a slope, aim along the spine and keep both hands on a prop.
+The [pose nodes](docs/architecture.md#m3-runtime) use the solvers in `ik`.
+The engine supplies the ground query. Each character keeps its own contacts
+and springs alongside the clocks and state machines of [M2](docs/architecture.md#m2-runtime).
+
+```bash
+cargo run --locked --release --example anim_sim
+cargo bench --locked --bench throughput
+```
+
+The example runs the M1 clips, M2 network and M3 procedural network on 10 000 characters each.
+Each frame must match on one and four workers and agree with its saved hash. See the [roadmap](docs/roadmap.md) for
+the engine test, the [architecture](docs/architecture.md) for the import contract and
+the [decision log](DECISIONS.md) for the dependencies.
 
 ## Place in the pragma ecosystem
 

@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "parameters": [{"Float":0.0}, {"Bool":false}],
+  "expressions": [
+    {"Input":0}, {"Spring":[0,18,0.5]}, {"Input":1},
+    {"Not":2}, {"Const":{"Float":1.0}}, {"Add":[4,1]}
+  ],
+  "groups":[{"leader":0,"track":1,"rate":5}],
+  "nodes":[
+    {"Sync":{"clip":0,"group":0}},
+    {"Sync":{"clip":1,"group":0}},
+    {"Space1":[1,[[0,0],[1,1]]]},
+    {"Machine":{"initial":0,"states":[0,2],"transitions":[
+      {"from":0,"to":1,"when":2,"duration":{"Events":[0,0.5]}},
+      {"from":1,"to":0,"when":3,"duration":{"Seconds":0.1}}
+    ]}}
+  ],
+  "root":3
+}

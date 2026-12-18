@@ -6,6 +6,9 @@
 cargo fmt --all
 cargo clippy --workspace --all-targets --all-features -- -D warnings
 cargo test --workspace --all-features
+cargo doc --workspace --no-deps --all-features
+cargo run --locked --release --example anim_sim
+cargo bench --locked --bench throughput
 python tools/audit_workspace.py .
 cargo deny check
 ```
