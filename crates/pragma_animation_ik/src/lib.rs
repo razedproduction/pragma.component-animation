@@ -70,7 +70,8 @@ pub fn path(s: &Skeleton, joints: &[usize]) -> Result<()> {
 
 // Accumulate only the requested branch. A shear or reflection would change the
 // metric of the solve. Reject it instead of approximating it with a rotation.
-fn model(p: &Pose, i: usize) -> Result<Transform> {
+/// Model transform of a joint on a positive, uniformly scaled branch.
+pub fn model(p: &Pose, i: usize) -> Result<Transform> {
     let mut current = Some(i);
     let mut m = Transform::IDENTITY;
     while let Some(j) = current {
@@ -156,7 +157,8 @@ pub fn two_bone(p: &mut Pose, joints: [usize; 3], target: Vec3, pole: Vec3) -> R
     turn(p, b, second)
 }
 
-fn limited(delta: Quat, cap: f32) -> Result<Quat> {
+/// Clamp a local rotation delta to a cone about identity, in radians.
+pub fn limited(delta: Quat, cap: f32) -> Result<Quat> {
     if !(0. ..=PI).contains(&cap) {
         return Err(Invalid("angular limit"));
     }

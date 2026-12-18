@@ -1,7 +1,8 @@
 //! **Choreia**: the pure-Rust animation system of the pragma ecosystem, built on the approach
 //! named **Choreographic Networks** (DECISIONS.md #14, #15).
 //!
-//! **M3** adds [ik] solvers to the blend trees and state machines of M2.
+//! **M4** adds [core::Rig], [retarget::Retarget], [clip::Clip::compress]
+//! and [network::Budget] for crowds with several levels of detail.
 //! Start with [network::NetworkDef]. For terrain, supply an [ik::GroundProbe]
 //! to [network::NetworkInstance::pose_on] or [network::Lane::frame_on].
 //!

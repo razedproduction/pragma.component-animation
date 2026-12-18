@@ -1,9 +1,11 @@
-//! Uncompressed clips bound to a skeleton at import. Times are seconds.
+//! Raw and compressed clips bound to a skeleton at import. Times are seconds.
 //! Sampling takes an interval so markers and displacement survive a loop boundary.
 #![forbid(unsafe_code)]
 
+mod compression;
 mod playback;
 mod track;
+pub use compression::*;
 
 pub use playback::{AdditiveClip, AnimEvent, Events};
 use pragma_animation_core::{AnimationError, AnimationError::*, Local, Skeleton, math};

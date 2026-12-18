@@ -23,7 +23,7 @@ Legend: ✅ done · 🚧 in progress · 📋 planned
 | M1 | 0.1.0 | Skeletons, poses, clips: import from neutral data, sampling, blending, root motion, events, the pose pool, `anim_sim` | ✅ |
 | M2 | 0.2.0 | Networks: assets, compilation, instances, blend trees, state machines, sync groups, parameters, the update and pose passes in parallel | ✅ |
 | M3 | 0.3.0 | IK and procedural: two-bone, chains, look-at, aim, foot placement with `GroundProbe`, hands, spring bones | ✅ |
-| M4 | 0.4.0 | Rigs and retargeting, mirroring, compression with world-space error bounds, LOD and budgets | 📋 |
+| M4 | 0.4.0 | Rigs and retargeting, mirroring, compression with world-space error bounds, LOD and budgets | ✅ |
 | M5 | 0.5.0 | Extension API and the Soma bridge: behaviours as nodes, pose matching, get-up | 📋 |
 | M6 | 0.6.0 | Motion matching and inertialization | 📋 |
 | M7 | 0.7.0 | Tools: the inspection API for the editor's network editor and live debugger, text and binary formats with migrations | 📋 |
@@ -242,10 +242,81 @@ the throughput benchmark. Standard application integration awaits shared pins.
 
 ## M4 — Rigs, retargeting, compression, LOD (0.4.0)
 
-- [ ] Rigs with roles, limits, mirror pairs; the rig check data for the editor
-- [ ] Retargeting by roles with proportion scaling and contact restoration
-- [ ] Compression with world-space error bounds at end effectors
-- [ ] LOD levels and the per-frame unit budget
+- [x] Rigs with roles, limits, mirror pairs; the rig check data for the editor
+- [x] Retargeting by roles with proportion scaling and contact restoration
+- [x] Compression with world-space error bounds at end effectors
+- [x] LOD levels and the per-frame unit budget
+- [x] Mirror a stride. Compare the fourth crowd on one and four workers.
+- [x] Check a shorter source leg against the courier headless and inspect the GPU frames.
+
+### M4 verification (2026-12-18)
+
+From the accepted M0–M3 snapshot `003f3e2` to local `codex/choreia-m4`.
+The facade exposes the rig in core, marker windows and transfer in retarget,
+packing in clip and crowd policy and playback in network. See the
+[M4 runtime](architecture.md#m4-runtime). No new external dependency or
+unsafe code. The M1–M3 hashes are unchanged.
+
+On Windows with Rust 1.99, fmt, strict Clippy, 42 tests, 9 doc tests,
+rustdoc, audit and cargo-deny passed. The 1.88 all-target and doc tests
+passed. In addition to [the standard checks](../CONTRIBUTING.md) run
+
+```bash
+PROPTEST_CASES=4096 cargo test --locked --test detail -- --nocapture
+PROPTEST_CASES=4096 cargo test --locked --test ik limits_survive_every_pass
+PROPTEST_CASES=4096 cargo test --locked --test network compiled_dags_match_the_recursive_interpreter
+```
+
+- The rig check rejected duplicate slots, missing partners and bad limits.
+  Mirroring twice restored the pose. A role moved to a different slot
+  with a rotated rest frame. Four arm lengths (1, 2, 7 and 6 m) reached
+  the world grip within 10 µm. Locking the shoulder and limiting the
+  elbow left a measurable residual.
+- The 33-key test reduced joint data from 2640 to 1324 bytes. At a 2 mm
+  tolerance the envelope was 0.33704 mm. The 129 offline samples peaked
+  at 0.048405 mm. An independent sweep of 4097 scrambled times through
+  four cycles with a rotated world frame reached 0.048429 mm. A longer
+  lever and a tighter tolerance each caused exact fallback. A peak at
+  a removed key forced a retry. The random arc and nonuniform scale
+  test passed 4096 cases.
+- All five levels ran, including freeze between half steps. The budget
+  test permuted 4096 crowds and checked each grant by id and the sum of
+  costs. The [fourth replay](../crates/pragma_animation/examples/detail/mod.rs)
+  requested 39 814 units. Each frame spent exactly its 38 000 to 38 900
+  units, downgrading 914 to 1814 characters. The hash includes the grants.
+
+`cargo run --locked --release --example anim_sim` ran 10 000 characters
+per crowd in chunks of 64. One warm-up preceded 60 measured frames.
+Every hash matched its saved file and the other worker count. Allocation
+counts include the coordinator and all workers. The M4 plan runs inside
+the measurement. Setup, submission and printing stay outside.
+
+| Replay | First hash | Last hash | Allocations on 1 / 4 workers |
+|---|---|---|---|
+| M1 | `2f4c26e258501a68` | `7259a6134df9675b` | 0 / 0 |
+| M2 | `7af47e48c02f7da4` | `b4cdb64a799a0faf` | 0 / 0 |
+| M3 | `cfef2065b41fb06b` | `a272c1894e4d976c` | 0 / 0 |
+| M4, `detail.hashes` | `f4333a1e91b6caee` | `fb6ced65a344dec6` | 0 / 0 |
+
+`cargo bench --locked --bench throughput` on 100 000 poses of 64 joints
+gave 98 257 poses/s sampling and 157 758 blending when run alone. During
+the engine release build the same run gave 86 382 and 144 786.
+
+From `pragma.engine` with the sibling trees (engine #38) run
+
+```bash
+cargo test --locked --manifest-path tests/choreia/Cargo.toml
+cargo test --locked --manifest-path tests/choreia/Cargo.toml --test character -- --include-ignored --nocapture --test-threads=1
+```
+
+Five headless tests and the doc test passed on 1.99 and 1.89. All eight
+character tests passed on Vulkan with a GTX 650 and Renderer `8a0d112`.
+Inspected `docs/assets/choreia/m4-walk.png`, `m4-mirror.png` and
+`m4-transfer-1.png` through `m4-transfer-6.png`. A 1.5 m leg drove a 2 m
+leg. The sole held at x = 7/12 m while the actor advanced 0.5 m and
+lifted to 0.244835 m. All 26 images reproduced byte for byte. The main
+application still pins Renderer `0c6a5d8`. Main cargo-deny still reports
+RUSTSEC-2026-0192. The integration workspace passed cargo-deny.
 
 ## M5 — Extension API and Soma (0.5.0)
 

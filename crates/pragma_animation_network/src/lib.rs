@@ -31,6 +31,8 @@ use std::sync::Arc;
 
 mod compile;
 mod crowd;
+mod lod;
+pub use lod::*;
 mod expression;
 mod playback;
 mod procedural;

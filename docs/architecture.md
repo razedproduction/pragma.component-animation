@@ -1,6 +1,7 @@
 # Choreia (pragma.component-animation) architecture
 
-**M3** covers skeletons, poses, clips, blends, networks and procedural animation. Later milestones describe the design. Decisions: [DECISIONS.md](../DECISIONS.md). "#N" is a decision of this
+**M4** covers skeletons, poses, clips, blends, networks, procedural animation, rigs,
+retargeting, clip compression and crowd budgets. Later milestones describe the design. Decisions: [DECISIONS.md](../DECISIONS.md). "#N" is a decision of this
 component; "Soma #N" is a decision of the Soma plugin (pragma.plugins-characters).
 
 ## 0. Goal and sources
@@ -244,6 +245,112 @@ role, scales the root and chains by proportions, and restores contacts with IK (
 hands on props) where the clip marks them. A **rig check** in the editor shows the mapping, rest
 pose, mirror pairs and limits before anything plays. Non-humanoid rigs (quadrupeds, creatures,
 machines) use the same mechanism with their own role sets.
+
+### M4 runtime
+
+#### Rig check and transfer
+
+Build a `core::Rig` from explicit `Mapping` rows. The joint is a pose slot.
+Use `Skeleton::joint` at the import boundary. Each role and joint occurs
+once. A row needs a TRS joint and an angular cap from zero to π. Both
+members of a mirror pair name each other. Use numbered spine links or
+application-defined keys for a longer chain or a different body plan.
+`Rig::check` gives the editor the validated rows in role order with local
+rest transforms and model matrices. The skeleton still lists unbound slots.
+
+`Rig::mirror` works in place on the sampled pose. Choose X or Z as the
+lateral axis. Each pair exchanges local offsets from rest. Reflection
+negates the lateral translation and the other two components of a
+quaternion's vector part. Central roles reflect in place. The same
+reflection applies to rigid displacement. Unmapped joints and scalar
+curves stay as sampled. Applications that give markers a side should
+exchange those ids when routing events.
+
+Compile `Retarget` once for two rigs with corresponding local axes.
+Every destination role must exist on the source. Unmapped destination
+slots start at rest. Apply the source rotation relative to rest in the
+destination's rest frame and cap the result. A translation offset scales
+by the ratio of local rest lengths. For the root and zero-length source
+offsets use the ratio of the two chain lengths in model space. The caller
+selects a contiguous path of 2 to 33 roles, usually a leg. Its ratio also
+scales extracted translation. Scale offsets, curves and turns keep their units.
+
+Resolve a `Stance` from two unique marker ids. Test the unwrapped time
+against the half-open interval, including across a loop. While active,
+supply a `Contact` with three consecutive destination roles, a world
+point, a pole and optionally a tip orientation. Pass the destination
+transform after root motion. A planted foot keeps the same target. A
+grip follows the prop. The solver takes up to 32 targets in order, applies
+the rig limits after each solve and measures the largest final position
+error. Reach, shared joints and tight limits can leave a residual. The
+scale restrictions of the M3 solvers still apply.
+
+#### Packing and error checks
+
+Call `Clip::compress` on an imported clip with 1 to 4096 endpoints and a
+tolerance in metres. An endpoint gives a joint and a local offset. Check
+the actual point of interest, for example the toe instead of the ankle.
+Rigid placement preserves distances. The bound covers playback before
+blending, retargeting or IK. Recheck a different skeleton or a scaled
+instance in its own metric.
+
+Step and linear tracks store contiguous four-lane unsigned 16-bit keys
+with a minimum and step per component. Time stays in seconds. Binary search
+and decoding the neighbouring keys need no playback cursor. Normalize
+decoded quaternions. Remove constant rest tracks, store other constants
+once, collapse step runs and try dropping alternate interior vector keys.
+Cubic splines, extracted root tracks, scalar curves and markers stay exact.
+
+For each track compare the keys, including removed knots. A linear vector
+difference reaches its maximum at an interval boundary. Keep the rotation
+times and reject a change of short arc or of the near-parallel interpolation
+branch. Allow eight times the quaternion chord error for its action on a
+unit vector, with a floating-point margin. Propagate from the socket to the
+root. Start with the offset length `r` and error `e = 0`. At each link let
+`s` bound the stretch of either transform and `t` the source translation
+length. Use the local translation, scale and rotation errors `dt`, `ds`
+and `dq` in that order.
+
+```
+e = dt + s * e + (ds + s * dq) * r
+r = t + s * r
+```
+
+A cubic translation or scale on the protected path forces exact fallback.
+A second check compares composed affine poses at the union of key times,
+the clip ends and three equally spaced interior samples per interval.
+The verification limit is eight million knot times multiplied by the
+combined number of joints, channels, curves and endpoints. If a candidate
+misses the tolerance, retry without decimation and then keep the original.
+Zero tolerance keeps the original directly. `Compression` reports the
+envelope, sampled maximum, sample count and joint key payload sizes.
+A fallback reports zero samples and equal sizes.
+
+#### Frame budget
+
+Keep the preferred level from `Lod::select` for the next screen-size
+decision. Add an importance bias in pixels and cross the dead band around
+each threshold before changing levels. Keep this history separate from
+temporary budget cuts. `Budget::plan` takes up to one million unique ids
+and strictly descending costs ending at zero. It cuts the farthest first,
+then lower importance, then larger id. Finish downgrading one character
+before moving to the next. The report gives requested and granted units
+and the number affected. Costs are estimates set by the application.
+
+Each `LodPlayer` owns the two instances and interpolation buffers. Each
+worker borrows one `LodScratch`. Supply inputs to the selected instance.
+
+| Level | Work on a fixed tick |
+|---|---|
+| Full | Run both passes. |
+| Half | Advance by two ticks and output the midpoint, then the saved endpoint. Split the displacement so the two deltas compose to the full motion. Both ticks' events arrive on evaluation. |
+| Plain | Run the main graph with each procedural node passing through its input. |
+| Cheap | Run a separate graph with the same skeleton and curve ids. The other graph pauses. |
+| Frozen | Hold the output with zero displacement and no events. |
+
+A frozen player keeps a pending endpoint until it resumes. Finish a pending
+step before switching graphs. Choose half rate where the earlier events and
+prediction of the second tick's inputs are acceptable.
 
 ## 7. IK and procedural animation
 

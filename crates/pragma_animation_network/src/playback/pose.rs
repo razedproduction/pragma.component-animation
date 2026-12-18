@@ -91,11 +91,20 @@ impl NetworkInstance {
         scratch: &'a mut Scratch,
         ground: &dyn ik::GroundProbe,
     ) -> Result<&'a Pose> {
+        self.evaluate(scratch, ground, true)
+    }
+
+    pub(crate) fn evaluate<'a>(
+        &mut self,
+        scratch: &'a mut Scratch,
+        ground: &dyn ik::GroundProbe,
+        procedural: bool,
+    ) -> Result<&'a Pose> {
         let d = &self.def;
         if !self.ready {
             return Err(Invalid("missing update"));
         }
-        if !Arc::ptr_eq(d, &scratch.def) {
+        if !self.accepts(scratch) {
             return Err(Layout);
         }
         let poses = scratch.pool.slots();
@@ -121,6 +130,9 @@ impl NetworkInstance {
                     Node::Rest => out.reset()?,
                     Node::IK(input, op) => {
                         out.copy_from(get(*input)?)?;
+                        if !procedural {
+                            return Ok(());
+                        }
                         let mem = at(&d.memory, id)?
                             .map(|i| slot(&mut self.memory, i))
                             .transpose()?;

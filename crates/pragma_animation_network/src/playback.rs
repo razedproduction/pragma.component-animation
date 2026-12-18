@@ -290,6 +290,10 @@ impl NetworkDef {
 }
 
 impl NetworkInstance {
+    pub(crate) fn accepts(&self, scratch: &Scratch) -> bool {
+        Arc::ptr_eq(&self.def, &scratch.def)
+    }
+
     /// Set the model-to-world transform at the pose sample, including any
     /// displacement the engine applies this tick. Defaults to identity.
     pub fn set_world(&mut self, world: pragma_animation_core::math::Isometry3) -> Result<()> {

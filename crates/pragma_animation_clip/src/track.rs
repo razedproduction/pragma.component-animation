@@ -58,10 +58,10 @@ pub(crate) enum Property {
 
 #[derive(Clone, Debug)]
 pub(crate) struct Channel {
-    times: Vec<f32>,
-    mode: Interpolation,
-    values: Vec<Vec4>,
-    property: Property,
+    pub(crate) times: Vec<f32>,
+    pub(crate) mode: Interpolation,
+    pub(crate) values: Keys,
+    pub(crate) property: Property,
 }
 
 fn vector([x, y, z]: [f32; 3]) -> Vec4 {
@@ -140,7 +140,7 @@ impl Channel {
         Ok(Self {
             times,
             mode,
-            values: data,
+            values: Keys::Raw(data),
             property,
         })
     }
@@ -152,7 +152,17 @@ impl Channel {
         reason = "floating-point channel differences"
     )]
     pub(crate) fn make_relative(&mut self, local: Transform, curve: f32) -> Result<()> {
-        for (i, key) in self.values.iter_mut().enumerate() {
+        if !matches!(self.values, Keys::Raw(_)) {
+            self.values = Keys::Raw(
+                (0..self.times.len())
+                    .map(|i| self.key(i))
+                    .collect::<Result<_>>()?,
+            );
+        }
+        let Keys::Raw(values) = &mut self.values else {
+            return Err(Layout);
+        };
+        for (i, key) in values.iter_mut().enumerate() {
             let tangent = self.mode == Interpolation::CubicSpline && i % 3 != 1;
             *key = match self.property {
                 Property::Rotation => (local.rotation.inverse() * Quat::from_vec4(*key)).to_vec4(),
@@ -187,8 +197,23 @@ impl Channel {
         Ok(())
     }
 
-    fn key(&self, i: usize) -> Result<Vec4> {
-        self.values.get(i).copied().ok_or(Layout)
+    #[expect(
+        clippy::arithmetic_side_effects,
+        reason = "floating-point channel reconstruction"
+    )]
+    pub(crate) fn key(&self, i: usize) -> Result<Vec4> {
+        match &self.values {
+            Keys::Raw(v) => v.get(i).copied().ok_or(Layout),
+            Keys::Packed { min, step, data } => {
+                let code = data.get(i).ok_or(Layout)?.map(f32::from);
+                let v = *min + *step * Vec4::from_array(code);
+                if self.property == Property::Rotation {
+                    normalize(v)
+                } else {
+                    Ok(v)
+                }
+            }
+        }
     }
 
     #[expect(
@@ -239,4 +264,14 @@ fn normalize(v: Vec4) -> Result<Vec4> {
         .try_normalize()
         .map(Quat::to_vec4)
         .ok_or(Invalid("rotation sample"))
+}
+
+#[derive(Clone, Debug)]
+pub(crate) enum Keys {
+    Raw(Vec<Vec4>),
+    Packed {
+        min: Vec4,
+        step: Vec4,
+        data: Vec<[u16; 4]>,
+    },
 }

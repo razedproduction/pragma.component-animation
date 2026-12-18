@@ -1,6 +1,7 @@
 //! Replay the same crowd on one and four workers. Run with cargo run --release --example anim_sim.
 #![forbid(unsafe_code)]
 mod common;
+mod detail;
 
 use pragma_animation::{
     AnimationError,
@@ -303,6 +304,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         network(1, true)?,
         network(4, true)?,
         include_str!("procedural.hashes"),
+    )?;
+    check(
+        detail::run(1)?,
+        detail::run(4)?,
+        include_str!("detail.hashes"),
     )
 }
 

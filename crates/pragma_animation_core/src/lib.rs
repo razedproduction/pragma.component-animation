@@ -5,7 +5,9 @@
 mod blend;
 mod error;
 mod pose;
+mod rig;
 mod skeleton;
+pub use rig::*;
 
 pub use blend::*;
 pub use error::AnimationError;

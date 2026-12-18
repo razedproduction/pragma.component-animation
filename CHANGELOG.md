@@ -6,6 +6,11 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioni
 
 ### Added
 
+- M4 (0.4.0). Check and mirror a rig, scale motion between rigs and
+  restore marked contacts. Pack clips against a world-space tolerance.
+  Plan a crowd in units per frame and play it at five levels of detail.
+  The fourth replay checks the grants and the resulting poses.
+
 - M3 (0.3.0). Solve limbs and limited chains, aim along the spine, place
   hands and feet and animate spring bones in a network. The caller supplies
   terrain through `GroundProbe`. A third `anim_sim` replay checks these nodes.
