@@ -3,7 +3,7 @@ resolver = "3"
 members = ["crates/*"]
 
 [workspace.package]
-version = "0.0.1"
+version = "0.4.0"
 edition = "2024"
 rust-version = "1.88"
 license = "MIT"
@@ -14,18 +14,22 @@ categories = ["game-development", "graphics"]
 
 [workspace.dependencies]
 # Internal crates: exact versions (lockstep), as in the other pragma repositories (DECISIONS.md #13).
-pragma_animation_core = { path = "crates/pragma_animation_core", version = "=0.0.1" }
-pragma_animation_clip = { path = "crates/pragma_animation_clip", version = "=0.0.1" }
-pragma_animation_ik = { path = "crates/pragma_animation_ik", version = "=0.0.1" }
-pragma_animation_network = { path = "crates/pragma_animation_network", version = "=0.0.1" }
-pragma_animation_retarget = { path = "crates/pragma_animation_retarget", version = "=0.0.1" }
-pragma_animation_matching = { path = "crates/pragma_animation_matching", version = "=0.0.1" }
+pragma_animation_core = { path = "crates/pragma_animation_core", version = "=0.4.0" }
+pragma_animation_clip = { path = "crates/pragma_animation_clip", version = "=0.4.0" }
+pragma_animation_ik = { path = "crates/pragma_animation_ik", version = "=0.4.0" }
+pragma_animation_network = { path = "crates/pragma_animation_network", version = "=0.4.0" }
+pragma_animation_retarget = { path = "crates/pragma_animation_retarget", version = "=0.4.0" }
+pragma_animation_matching = { path = "crates/pragma_animation_matching", version = "=0.4.0" }
 
-# The published foundation of the ecosystem. pragma_math joins in M1, when poses need it
-# (docs/roadmap.md).
+# Match the engine's math revision (#16).
+pragma_math = { git = "https://github.com/razedproduction/pragma.component-math", rev = "e0c633d022cf67d50edce38ee363773b3187c8c0", version = "=0.3.0" }
+allocation-counter = "0.8.1" # anim_sim only
 pragma_core = "1.1.0"
 
 # External - pure Rust only (deny.toml).
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+proptest = { version = "1.12", default-features = false, features = ["std"] }
 thiserror = "2.0.21"
 
 [workspace.lints.rust]

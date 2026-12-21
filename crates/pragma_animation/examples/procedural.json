@@ -1,0 +1,27 @@
+{
+  "version":1,
+  "parameters":[{"Float":0.0},{"Vector":[0,3,-1]}],
+  "expressions":[
+    {"Input":0},{"Input":1},{"Const":{"Float":1}},
+    {"Const":{"Vector":[0,0,-1]}},{"Const":{"Vector":[0,1,0]}},
+    {"Const":{"Vector":[0,0,1]}},{"Const":{"Vector":[0.5,0,0]}},
+    {"Const":{"Vector":[0.6,2,1.3]}},{"Const":{"Vector":[0,2,1.5]}}
+  ],
+  "nodes":[
+    {"Clip":{"clip":0,"rate":2}},
+    {"IK":[0,{"Feet":{"pelvis":1,"range":0.5,"travel":0.25,"legs":[
+      {"joints":[2,5,8],"pole":3,"contact":[0,1,1,2]},
+      {"joints":[3,6,9],"pole":3,"contact":[0,1,2,1]}
+    ]}}]},
+    {"IK":[1,{"Lean":{"joints":[4,7],"axis":[0,0,1],"weights":[1,1],"angle":0}}]},
+    {"IK":[2,{"Aim":{"joints":[4,7],"weights":[1,2],"axis":[0,0,-1],"direction":1,"limit":0.25}}]},
+    {"IK":[3,{"LookAt":{"joint":12,"axis":[0,0,-1],"target":1,"limit":0.6}}]},
+    {"IK":[4,{"TwoBone":{"joints":[10,14,18],"target":1,"pole":5}}]},
+    {"IK":[5,{"Hand":{"joints":[10,14,18],"target":1,"pole":5,"normal":4,
+      "second":{"joints":[11,15,19],"pole":5,"offset":6,"normal":4}}}]},
+    {"IK":[6,{"Fabrik":{"joints":[13,17,20],"limits":[1,1.5],"target":7,"iterations":3}}]},
+    {"IK":[7,{"Jacobian":{"joints":[13,17,20],"limits":[1,1.5],"target":8,"iterations":3}}]},
+    {"IK":[8,{"Spring":{"joints":[17,20],"omega":14}}]}
+  ],
+  "root":9
+}

@@ -28,6 +28,18 @@ use pragma_core::base::BaseError;
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 #[non_exhaustive]
 pub enum AnimationError {
+    /// A count or time interval exceeds the runtime budget.
+    #[error("animation limit exceeded for {0}")]
+    Limit(&'static str),
+    /// A document, sample or operation violates a runtime invariant.
+    #[error("invalid {0}")]
+    Invalid(&'static str),
+    /// The caller supplied buffers for another skeleton or curve layout.
+    #[error("incompatible animation buffers")]
+    Layout,
+    /// All preallocated buffers are in use.
+    #[error("pose pool exhausted")]
+    Exhausted,
     /// A primitive of pragma_core failed: a stale handle, an exhausted pool, out of memory.
     #[error(transparent)]
     Base(#[from] BaseError),
