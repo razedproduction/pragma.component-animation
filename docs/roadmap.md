@@ -335,6 +335,18 @@ RUSTSEC-2026-0192. The integration workspace passed cargo-deny.
 ## M7 — Tools (0.7.0)
 
 - [ ] Inspection API: states, transitions, weights, times, events, per-node poses
+- [ ] The profile **Human** (owner, 2026-12-30, DECISIONS #26): a ready set of roles with limits and mirror pairs; fingers, toes, eyes and
+      jaw are optional. A developer can change it, make an own one for people or animals, or use none
+- [ ] Bones found by themselves for a profile: by names (Mixamo, Blender Rigify, Unreal, Unity, Godot, VRM, Humanoit), then by the
+      shape of the skeleton. The result is a proposal with a reason and a certainty for each bone. What is missing or
+      doubtful is named; nothing is guessed in silence, and a mapping made by hand always wins
+- [ ] Transfer between skeletons whose bone axes and rest poses differ (T-pose, A-pose, other roll): today `Retarget` needs
+      corresponding local axes. The correction is worked out once with the rig and costs a playing clip nothing more
+- [ ] Morph weights in clips by name, so that a face moves with the body; a map of names between faces
+- [ ] From a mapped skeleton, plain data for a first physical body: links, lengths and limits. Shapes and masses belong to
+      physics and Soma, and the developer corrects them
+- [ ] Tests: one walk on five skeletons with other names, axes, rest poses and proportions, with the error of feet and hands in
+      metres; a skeleton with missing bones; an animal, which must not be taken for a human
 - [ ] Binary format for shipping; migrations of the text format
 - [ ] With pragma.component-editor: the network editor and the live debugger over this API
 
