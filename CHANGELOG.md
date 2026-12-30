@@ -6,6 +6,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioni
 
 ### Added
 
+- Design: a ready human profile, bones found by themselves, transfer between skeletons with other axes (DECISIONS #26).
 - M4 (0.4.0). Check and mirror a rig, scale motion between rigs and
   restore marked contacts. Pack clips against a world-space tolerance.
   Plan a crowd in units per frame and play it at five levels of detail.
